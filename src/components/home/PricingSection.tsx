@@ -1,15 +1,16 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Locale, localeMeta } from "@/i18n/config";
 import { HomePage, PricingPlan } from "@/types";
 
 interface PricingSectionProps {
   data: HomePage | null;
   plans: PricingPlan[] | null;
   whatsappNumber?: string;
+  locale: Locale;
 }
 
-const formatPrice = (n: number) => `${n.toLocaleString("tr-TR")} ₺`;
-
-export function PricingSection({ data, plans, whatsappNumber }: PricingSectionProps) {
+export function PricingSection({ data, plans, whatsappNumber, locale }: PricingSectionProps) {
+  const formatPrice = (n: number) => `${n.toLocaleString(localeMeta[locale].intl)} ₺`;
   const list = plans ?? [];
   const ptItems = data?.pricingPtItems ?? [];
   const whatsappHref = whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/\D/g, "")}` : undefined;

@@ -42,7 +42,7 @@ function pickActive(items: Announcement[], now: number) {
   });
 }
 
-export function AnnouncementBar({ items }: { items: Announcement[] }) {
+export function AnnouncementBar({ items, closeLabel }: { items: Announcement[]; closeLabel: string }) {
   // Both the clock and localStorage live outside React, so they are read through one external-store snapshot.
   // The server has no localStorage, so nothing counts as dismissed there.
   const activeId = useSyncExternalStore(
@@ -84,7 +84,7 @@ export function AnnouncementBar({ items }: { items: Announcement[] }) {
       <button
         type="button"
         onClick={() => dismiss(active._id)}
-        aria-label="Duyuruyu kapat"
+        aria-label={closeLabel}
         className="shrink-0 p-1 text-muted-foreground hover:text-foreground"
       >
         <RiCloseLine size={16} />

@@ -1,11 +1,12 @@
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
+import { Dictionary } from "@/i18n/dictionaries";
 import { HomePage, SiteSettings } from "@/types";
 
 const LABEL = "font-display text-xs font-bold uppercase tracking-wide text-muted-foreground";
 const LINK = "font-display text-xl font-extrabold tracking-tight text-foreground transition-colors hover:text-primary md:text-2xl";
 
-export function LocationSection({ data, settings }: { data: HomePage | null; settings?: SiteSettings }) {
+export function LocationSection({ data, settings, dict }: { data: HomePage | null; settings?: SiteSettings; dict: Dictionary }) {
   const contact = settings?.contactInfo;
   const instagram = settings?.socialLinks?.find((s) => s.platform === "instagram" && s.url);
   const whatsapp = contact?.whatsappNumber?.replace(/\D/g, "");
@@ -27,14 +28,14 @@ export function LocationSection({ data, settings }: { data: HomePage | null; set
 
           {contact?.address && (
             <div className="mt-8 md:mt-10">
-              <p className={LABEL}>Adres</p>
+              <p className={LABEL}>{dict.address}</p>
               <p className="mt-2 whitespace-pre-line text-base text-foreground md:text-lg">{contact.address}</p>
             </div>
           )}
 
           {(contact?.phone || whatsapp || instagram) && (
             <div className="mt-8">
-              <p className={LABEL}>İletişim</p>
+              <p className={LABEL}>{dict.contact}</p>
               <div className="mt-2 flex flex-col items-start gap-2">
                 {contact?.phone && (
                   <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={`${LINK} tabular-nums`}>

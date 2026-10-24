@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { languageField } from "@/sanity/lib/languageField";
 
 const navItemFields = [
   defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required() }),
@@ -30,6 +31,7 @@ export const navigationType = defineType({
   title: "Navigasyon",
   type: "document",
   fields: [
+    languageField(true),
     defineField({
       name: "headerLinks",
       title: "Header Menü Linkleri",

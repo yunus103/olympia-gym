@@ -13,11 +13,15 @@ export const imageFields = /* groq */ `{
   crop
 }`;
 
+// Documents written before multi-language support have no `language` field; they are Turkish.
+const inLang = /* groq */ `coalesce(language, "tr") == $lang`;
+
 // ─── Layout ────────────────────────────────────────────────────────────────────
-// Her sayfada bir kez çekilir — header, footer, global ayarlar
+// Her sayfada bir kez çekilir — header, footer, global ayarlar. Requires $lang.
 export const layoutQuery = groq`{
   "settings": *[_type == "siteSettings"][0] {
-    siteName, siteTagline,
+    siteName,
+    "siteTagline": *[_type == "homePage" && ${inLang}][0].siteTagline,
     logo ${imageFields},
     logoHeight,
     favicon { asset->{ _id, url } },
@@ -29,7 +33,7 @@ export const layoutQuery = groq`{
     defaultSeo { metaTitle, metaDescription },
     defaultOgImage ${imageFields}
   },
-  "navigation": *[_type == "navigation"][0] {
+  "navigation": *[_type == "navigation" && ${inLang}][0] {
     headerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } },
     footerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } }
   }
@@ -37,7 +41,7 @@ export const layoutQuery = groq`{
 
 // ─── Ana Sayfa ─────────────────────────────────────────────────────────────────
 
-export const homePageQuery = groq`*[_type == "homePage"][0] {
+export const homePageQuery = groq`*[_type == "homePage" && ${inLang}][0] {
   heroTitle,
   heroPrimaryCta { label, href },
   galleryTitle, gallerySubtitle,
@@ -57,16 +61,19 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
 }`;
 
 export const pricingPlansQuery = groq`*[_type == "pricingPlan"] | order(order asc, _createdAt asc) {
-  _id, duration, price, oldPrice, note
+  _id,
+  "duration": coalesce(select($lang == "en" => durationEn, $lang == "ru" => durationRu), duration),
+  price, oldPrice,
+  "note": select($lang == "en" => coalesce(noteEn, note), $lang == "ru" => coalesce(noteRu, note), note)
 }`;
 
 // Date filtering happens client-side: the page is ISR-cached, so a server-side
 // filter would keep an expired announcement on screen until the next revalidation.
-export const announcementsQuery = groq`*[_type == "announcement"] | order(_createdAt desc) {
+export const announcementsQuery = groq`*[_type == "announcement" && ${inLang}] | order(_createdAt desc) {
   _id, text, link, startsAt, endsAt
 }`;
 
-export const homeSitemapQuery = groq`*[_type == "homePage"][0] { _updatedAt, "noIndex": seo.noIndex }`;
+export const homeSitemapQuery = groq`*[_type == "homePage"] { "language": coalesce(language, "tr"), _updatedAt, "noIndex": seo.noIndex }`;
 
 // ─── Varsayılan SEO ────────────────────────────────────────────────────────────
 
@@ -75,8 +82,6 @@ export const defaultSeoQuery = groq`*[_type == "siteSettings"][0] {
   "description": defaultSeo.metaDescription,
   "ogImage": defaultOgImage,
   siteName,
-  siteTagline,
   favicon { asset->{ _id, url } },
   googleSearchConsoleId
 }`;
-

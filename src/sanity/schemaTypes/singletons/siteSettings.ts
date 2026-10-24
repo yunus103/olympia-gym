@@ -16,7 +16,6 @@ export const siteSettingsType = defineType({
   type: "document",
   fields: [
     defineField({ name: "siteName", title: "Site Adı", type: "string", initialValue: "Olympia Gym", validation: (Rule) => Rule.required() }),
-    defineField({ name: "siteTagline", title: "Slogan", type: "string" }),
     defineField({
       name: "logo",
       title: "Logo",

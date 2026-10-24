@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { RiAlertLine, RiRefreshLine } from "react-icons/ri";
+import { localePath, toLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
 export default function Error({
   error,
@@ -12,6 +15,10 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { lang } = useParams<{ lang: string }>();
+  const locale = toLocale(lang);
+  const dict = getDictionary(locale).error;
+
   useEffect(() => {
     // Hatayı logla
     console.error(error);
@@ -23,18 +30,18 @@ export default function Error({
         <RiAlertLine size={64} />
       </div>
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">Bir şeyler yanlış gitti</h1>
+        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">{dict.title}</h1>
         <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed">
-          Beklenmedik bir hata oluştu. Sayfayı yenilemeyi deneyebilir veya ana sayfaya dönebilirsiniz.
+          {dict.text}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-4">
         <Button onClick={() => reset()} className="gap-2">
           <RiRefreshLine className="h-4 w-4" />
-          Tekrar Dene
+          {dict.retry}
         </Button>
-        <Button variant="outline" render={<Link href="/" prefetch={false} />}>
-          Ana Sayfaya Dön
+        <Button variant="outline" render={<Link href={localePath(locale)} prefetch={false} />}>
+          {dict.home}
         </Button>
       </div>
       {process.env.NODE_ENV === "development" && (

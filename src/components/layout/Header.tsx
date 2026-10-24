@@ -8,6 +8,9 @@ import { FaWhatsapp } from "react-icons/fa";
 import { RiMenu3Line, RiCloseLine } from "react-icons/ri";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { Locale, localePath } from "@/i18n/config";
+import { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { SanityImage as SanityImageType, NavItem } from "@/types";
 
@@ -16,9 +19,10 @@ export interface HeaderProps {
   logo?: SanityImageType;
   links?: NavItem[];
   whatsappNumber?: string;
-  whatsappLabel?: string;
   phone?: string;
   hoursLine?: string;
+  locale: Locale;
+  labels: Pick<Dictionary, "nav" | "language" | "whatsapp">;
 }
 
 const SCROLLED_AT = 40;
@@ -61,7 +65,7 @@ function useActiveSection(links: NavItem[]) {
   return active;
 }
 
-export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLabel = "WhatsApp", phone, hoursLine }: HeaderProps) {
+export function Header({ siteName, logo, links = [], whatsappNumber, phone, hoursLine, locale, labels }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolled = useScrolled();
   const activeHref = useActiveSection(links);
@@ -90,7 +94,7 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
         )}
       >
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-18">
-          <Link href="/" prefetch={false} aria-label={siteName} className="flex h-full items-center py-3">
+          <Link href={localePath(locale)} prefetch={false} aria-label={siteName} className="flex h-full items-center py-3">
             {logo ? (
               <SanityImage
                 image={logo}
@@ -106,7 +110,7 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
             )}
           </Link>
 
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Ana menü">
+          <nav className="hidden items-center gap-7 md:flex" aria-label={labels.nav.main}>
             {links.map((item) => {
               const isActive = item.href === activeHref;
               return (
@@ -134,22 +138,25 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
             {whatsappHref && (
               <Button size="sm" render={<a href={whatsappHref} target="_blank" rel="noopener noreferrer" />}>
                 <FaWhatsapp data-icon="inline-start" />
-                {whatsappLabel}
+                {labels.whatsapp}
               </Button>
             )}
+            <LanguageSwitcher locale={locale} label={labels.language} />
           </nav>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Menüyü aç"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            <RiMenu3Line className="size-6" />
-          </Button>
+          <div className="flex items-center gap-1 md:hidden">
+            <LanguageSwitcher locale={locale} label={labels.language} className="gap-2 text-xs" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMenuOpen(true)}
+              aria-label={labels.nav.open}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              <RiMenu3Line className="size-6" />
+            </Button>
+          </div>
         </div>
 
         {/* Amber LED line replaces the usual gray border once the header has a background */}
@@ -165,7 +172,7 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
-            aria-label="Menü"
+            aria-label={labels.nav.menu}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -173,12 +180,12 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
             className="fixed inset-0 z-50 flex flex-col bg-background bg-honeycomb md:hidden"
           >
             <div className="container mx-auto flex h-16 items-center justify-end px-4">
-              <Button variant="ghost" size="icon" onClick={() => setMenuOpen(false)} aria-label="Menüyü kapat">
+              <Button variant="ghost" size="icon" onClick={() => setMenuOpen(false)} aria-label={labels.nav.close}>
                 <RiCloseLine className="size-6" />
               </Button>
             </div>
 
-            <nav className="container mx-auto flex flex-1 flex-col justify-center gap-1 px-4" aria-label="Mobil menü">
+            <nav className="container mx-auto flex flex-1 flex-col justify-center gap-1 px-4" aria-label={labels.nav.mobile}>
               {links.map((item, i) => (
                 <motion.div
                   key={item.href}
@@ -208,9 +215,10 @@ export function Header({ siteName, logo, links = [], whatsappNumber, whatsappLab
               {whatsappHref && (
                 <Button size="lg" className="w-full" render={<a href={whatsappHref} target="_blank" rel="noopener noreferrer" />}>
                   <FaWhatsapp data-icon="inline-start" />
-                  {whatsappLabel}
+                  {labels.whatsapp}
                 </Button>
               )}
+              <LanguageSwitcher locale={locale} label={labels.language} className="text-base" />
               {(hoursLine || phone) && (
                 <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground tabular-nums">
                   {hoursLine && <span>{hoursLine}</span>}

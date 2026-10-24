@@ -41,6 +41,7 @@ interface LightboxProps {
   index: number | null;
   onClose: () => void;
   onNavigate: (index: number) => void;
+  labels: { title: string; close: string; prev: string; next: string };
 }
 
 const variants = {
@@ -49,7 +50,7 @@ const variants = {
   exit: (direction: number) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0, scale: 0.95 }),
 };
 
-export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) {
+export function Lightbox({ images, index, onClose, onNavigate, labels }: LightboxProps) {
   const [direction, setDirection] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
   const open = index !== null;
@@ -99,7 +100,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) 
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label={current.title ?? "Galeri"}
+          aria-label={current.title ?? labels.title}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -114,7 +115,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) 
             <button
               ref={closeRef}
               type="button"
-              aria-label="Kapat"
+              aria-label={labels.close}
               onClick={onClose}
               className="flex size-10 items-center justify-center text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none"
             >
@@ -127,7 +128,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) 
               <>
                 <button
                   type="button"
-                  aria-label="Önceki"
+                  aria-label={labels.prev}
                   onClick={(e) => {
                     e.stopPropagation();
                     paginate(-1);
@@ -138,7 +139,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) 
                 </button>
                 <button
                   type="button"
-                  aria-label="Sonraki"
+                  aria-label={labels.next}
                   onClick={(e) => {
                     e.stopPropagation();
                     paginate(1);

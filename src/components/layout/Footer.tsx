@@ -2,6 +2,8 @@ import { HashLink } from "@/components/ui/HashLink";
 import Link from "next/link";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { formatOpeningHours } from "@/lib/openingHours";
+import { Locale, localePath } from "@/i18n/config";
+import { Dictionary } from "@/i18n/dictionaries";
 import { SiteSettings, Navigation } from "@/types";
 
 const SOCIAL_LABELS: Record<string, string> = {
@@ -15,11 +17,11 @@ const SOCIAL_LABELS: Record<string, string> = {
   whatsapp: "WhatsApp",
 };
 
-export function Footer({ settings, navigation }: { settings: SiteSettings; navigation: Navigation }) {
+export function Footer({ settings, navigation, locale, dict }: { settings: SiteSettings; navigation: Navigation; locale: Locale; dict: Dictionary }) {
   const links = navigation?.footerLinks ?? [];
   const socials = (settings?.socialLinks ?? []).filter((s) => s.url);
   const contact = settings?.contactInfo;
-  const hours = formatOpeningHours(settings?.openingHours);
+  const hours = formatOpeningHours(settings?.openingHours, dict.hours);
   const year = new Date().getFullYear();
 
   return (
@@ -40,7 +42,7 @@ export function Footer({ settings, navigation }: { settings: SiteSettings; navig
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-8">
           <div className="space-y-4">
             {settings?.logo ? (
-              <Link href="/" prefetch={false} aria-label={settings.siteName} className="inline-block">
+              <Link href={localePath(locale)} prefetch={false} aria-label={settings.siteName} className="inline-block">
                 <SanityImage image={settings.logo} width={480} height={128} fit="max" sizes="200px" className="h-10 w-auto object-contain object-left" />
               </Link>
             ) : (
@@ -57,7 +59,7 @@ export function Footer({ settings, navigation }: { settings: SiteSettings; navig
           </div>
 
           {links.length > 0 && (
-            <nav aria-label="Footer menü" className="flex flex-col items-start gap-2">
+            <nav aria-label={dict.nav.footer} className="flex flex-col items-start gap-2">
               {links.map((item) => (
                 <HashLink
                   key={item.href}
@@ -105,7 +107,7 @@ export function Footer({ settings, navigation }: { settings: SiteSettings; navig
           <p>© {year} {settings?.siteName}</p>
           {/* Developer credit: intentionally hardcoded, not client-editable. */}
           <p>
-            Tasarım ve Geliştirme:{" "}
+            {dict.credit}:{" "}
             <a href="https://yaytechstudio.com/" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
               Yaytech Studio
             </a>

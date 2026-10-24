@@ -3,6 +3,7 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+import { Dictionary } from "@/i18n/dictionaries";
 import { EXERCISES, ExerciseKey } from "@/components/home/heroExercises";
 import { HeroErrorBoundary } from "@/components/home/HeroErrorBoundary";
 
@@ -17,9 +18,10 @@ const HeroScene = dynamic(() => import("@/components/home/HeroScene").then((m) =
 interface HeroInteractiveProps {
   title: ReactNode;
   cta: ReactNode;
+  labels: Dictionary["hero"];
 }
 
-export function HeroInteractive({ title, cta }: HeroInteractiveProps) {
+export function HeroInteractive({ title, cta, labels }: HeroInteractiveProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [activeExercise, setActiveExercise] = useState<ExerciseKey | null>(null);
   const [repCount, setRepCount] = useState(0);
@@ -56,7 +58,7 @@ export function HeroInteractive({ title, cta }: HeroInteractiveProps) {
   const handleDrag = useCallback(() => setDragged(true), []);
   const handleError = useCallback(() => setFailed(true), []);
 
-  const exercise = EXERCISES.find((e) => e.key === activeExercise);
+  const exercise = activeExercise ? labels.exercises[activeExercise] : undefined;
 
   const selectExercise = (key: ExerciseKey) => {
     if (key === activeExercise) return;
@@ -96,7 +98,7 @@ export function HeroInteractive({ title, cta }: HeroInteractiveProps) {
               loaded && !dragged ? "opacity-100" : "opacity-0"
             )}
           >
-            &harr; Karakteri sağa-sola sürükleyerek döndür
+            &harr; {labels.dragHint}
           </p>
           <p
             className={cn(
@@ -108,7 +110,7 @@ export function HeroInteractive({ title, cta }: HeroInteractiveProps) {
             <span className="hidden md:inline"> · {exercise?.muscle}</span> — {exercise?.note}
           </p>
           <div className="pointer-events-auto flex items-stretch gap-2">
-            <div role="radiogroup" aria-label="Egzersiz" className="chamfer flex bg-card p-1">
+            <div role="radiogroup" aria-label={labels.exercise} className="chamfer flex bg-card p-1">
               {EXERCISES.map((ex) => {
                 const active = ex.key === activeExercise;
                 return (
@@ -123,13 +125,13 @@ export function HeroInteractive({ title, cta }: HeroInteractiveProps) {
                       active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {ex.label}
+                    {labels.exercises[ex.key].label}
                   </button>
                 );
               })}
             </div>
             <div
-              aria-label="Tekrar sayısı"
+              aria-label={labels.reps}
               className="chamfer flex min-w-16 items-center justify-center bg-card px-3 font-display text-3xl font-black tabular-nums leading-none text-primary [text-shadow:0_0_12px_color-mix(in_srgb,var(--primary)_60%,transparent)]"
             >
               {String(repCount).padStart(2, "0")}

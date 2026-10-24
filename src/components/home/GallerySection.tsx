@@ -6,6 +6,7 @@ import { SanityImage } from "@/components/ui/SanityImage";
 import { Button } from "@/components/ui/button";
 import { Lightbox, prefetchLightboxImage } from "@/components/ui/Lightbox";
 import { GALLERY_CATEGORIES } from "@/lib/galleryCategories";
+import { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { GalleryCategory, GalleryItem } from "@/types";
 
@@ -21,9 +22,10 @@ interface GallerySectionProps {
   siteName?: string;
   /** GROQ returns null (not undefined) for an empty array, so a default param alone isn't enough. */
   items?: GalleryItem[] | null;
+  labels: Dictionary["gallery"];
 }
 
-export function GallerySection({ title, subtitle, siteName, items: rawItems }: GallerySectionProps) {
+export function GallerySection({ title, subtitle, siteName, items: rawItems, labels }: GallerySectionProps) {
   const items = rawItems ?? [];
   const [category, setCategory] = useState<Filter>("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -48,8 +50,8 @@ export function GallerySection({ title, subtitle, siteName, items: rawItems }: G
 
         {categories.length > 1 && (
           <div className="mt-8 flex justify-center md:mt-12">
-            <div role="radiogroup" aria-label="Kategori" className="chamfer flex max-w-full overflow-x-auto bg-card p-1">
-              {[{ title: "Tümü", value: "all" as const }, ...categories].map((c) => {
+            <div role="radiogroup" aria-label={labels.category} className="chamfer flex max-w-full overflow-x-auto bg-card p-1">
+              {[{ title: labels.all, value: "all" as const }, ...categories.map((c) => ({ title: labels.categories[c.value], value: c.value }))].map((c) => {
                 const active = c.value === category;
                 return (
                   <button
@@ -76,7 +78,7 @@ export function GallerySection({ title, subtitle, siteName, items: rawItems }: G
             <button
               key={item._key}
               type="button"
-              aria-label={item.title ? `${item.title} — büyüt` : "Fotoğrafı büyüt"}
+              aria-label={item.title ? `${item.title} — ${labels.enlarge}` : labels.enlargePhoto}
               onClick={() => setOpenIndex(i)}
               onMouseEnter={() => prefetchLightboxImage(item)}
               onPointerDown={() => prefetchLightboxImage(item)}
@@ -84,7 +86,7 @@ export function GallerySection({ title, subtitle, siteName, items: rawItems }: G
             >
               <SanityImage
                 image={item}
-                alt={item.title || `${siteName ?? ""} galeri`.trim()}
+                alt={item.title || `${siteName ?? ""} ${labels.alt}`.trim()}
                 width={800}
                 height={600}
                 sizes="(max-width: 768px) 50vw, 33vw"
@@ -102,14 +104,15 @@ export function GallerySection({ title, subtitle, siteName, items: rawItems }: G
         {remaining > 0 && (
           <div className="mt-8 flex justify-center md:mt-10">
             <Button variant="outline" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
-              Daha Fazla Göster ({remaining})
+              {labels.more} ({remaining})
             </Button>
           </div>
         )}
       </div>
 
       <Lightbox
-        images={filtered.map((i) => ({ image: i, title: i.title, alt: i.title || `${siteName ?? ""} galeri`.trim() }))}
+        images={filtered.map((i) => ({ image: i, title: i.title, alt: i.title || `${siteName ?? ""} ${labels.alt}`.trim() }))}
+        labels={labels.lightbox}
         index={openIndex}
         onClose={() => setOpenIndex(null)}
         onNavigate={setOpenIndex}

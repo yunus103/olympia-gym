@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { GALLERY_CATEGORIES } from "@/lib/galleryCategories";
+import { languageField } from "@/sanity/lib/languageField";
 
 export const homePageType = defineType({
   name: "homePage",
@@ -17,6 +18,8 @@ export const homePageType = defineType({
     { name: "seo", title: "SEO Ayarları" },
   ],
   fields: [
+    languageField(true),
+
     // Hero — only the text layer lives here; scene, exercise buttons and camera are hardcoded (see docs/design-language.md)
     defineField({
       name: "heroTitle",
@@ -25,6 +28,13 @@ export const homePageType = defineType({
       group: "hero",
       initialValue: "Seni en iyi versiyonuna hazırlıyorum",
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "siteTagline",
+      title: "Slogan (Footer)",
+      type: "string",
+      group: "hero",
+      description: "Footer'daki büyük yazı ve site başlığı yedeği. Her dilin kendi dokümanında ayrı girilir.",
     }),
     defineField({
       name: "heroPrimaryCta",

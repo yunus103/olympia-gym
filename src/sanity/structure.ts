@@ -1,7 +1,29 @@
 import { StructureResolver } from "sanity/structure";
+import { defaultLocale, localeMeta, locales } from "@/i18n/config";
 
-export const structure: StructureResolver = (S) =>
-  S.list()
+// One fixed document per language: the default language keeps the original ID, the others get a suffix.
+const docId = (type: string, locale: (typeof locales)[number]) => (locale === defaultLocale ? type : `${type}-${locale}`);
+
+export const structure: StructureResolver = (S) => {
+  const perLanguage = (type: string, title: string) =>
+    S.listItem()
+      .title(title)
+      .id(type)
+      .child(
+        S.list()
+          .title(title)
+          .items(
+            locales.map((locale) =>
+              S.listItem()
+                .title(localeMeta[locale].name)
+                .id(docId(type, locale))
+                .schemaType(type)
+                .child(S.document().schemaType(type).documentId(docId(type, locale)))
+            )
+          )
+      );
+
+  return S.list()
     .title("İçerik")
     .items([
       S.listItem()
@@ -10,14 +32,13 @@ export const structure: StructureResolver = (S) =>
           S.list().title("Global Ayarlar").items([
             S.listItem().title("Site Ayarları").id("siteSettings").schemaType("siteSettings")
               .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
-            S.listItem().title("Navigasyon").id("navigation").schemaType("navigation")
-              .child(S.document().schemaType("navigation").documentId("navigation")),
+            perLanguage("navigation", "Navigasyon"),
           ])
         ),
       S.divider(),
-      S.listItem().title("🏠 Ana Sayfa").id("homePage").schemaType("homePage")
-        .child(S.document().schemaType("homePage").documentId("homePage")),
+      perLanguage("homePage", "🏠 Ana Sayfa"),
       S.divider(),
       S.documentTypeListItem("pricingPlan").title("💰 Fiyat Planları"),
       S.documentTypeListItem("announcement").title("📢 Duyurular"),
     ]);
+};

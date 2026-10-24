@@ -1,10 +1,14 @@
 import { Star } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Dictionary } from "@/i18n/dictionaries";
+import { Locale, localeMeta } from "@/i18n/config";
 import { HomePage, SiteSettings } from "@/types";
 
 interface ReviewsSectionProps {
   data: HomePage | null;
   settings?: SiteSettings;
+  locale: Locale;
+  dict: Dictionary;
 }
 
 function Stars({ rating, className }: { rating: number; className?: string }) {
@@ -17,9 +21,9 @@ function Stars({ rating, className }: { rating: number; className?: string }) {
   );
 }
 
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
-
-export function ReviewsSection({ data, settings }: ReviewsSectionProps) {
+export function ReviewsSection({ data, settings, locale, dict }: ReviewsSectionProps) {
+  const intl = localeMeta[locale].intl;
+  const formatDate = (iso: string) => new Date(iso).toLocaleDateString(intl, { month: "long", year: "numeric" });
   const list = data?.reviews ?? [];
   const rating = settings?.googleRating;
   const count = settings?.googleReviewCount;
@@ -31,12 +35,12 @@ export function ReviewsSection({ data, settings }: ReviewsSectionProps) {
   const summary = (
     <>
       <span className="font-display text-5xl font-black leading-none tracking-tight text-primary tabular-nums md:text-6xl">
-        {rating?.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+        {rating?.toLocaleString(intl, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
       </span>
       <div className="flex flex-col gap-1">
         {rating != null && <Stars rating={rating} className="flex gap-0.5 [&_svg]:size-5" />}
         {count != null && (
-          <span className="font-display text-sm font-bold uppercase tracking-wide text-muted-foreground">Google&apos;da {count} yorum</span>
+          <span className="font-display text-sm font-bold uppercase tracking-wide text-muted-foreground">{dict.reviews.onGoogle.replace("{count}", String(count))}</span>
         )}
       </div>
     </>
@@ -77,6 +81,10 @@ export function ReviewsSection({ data, settings }: ReviewsSectionProps) {
               </li>
             ))}
           </ul>
+        )}
+
+        {dict.reviews.translatedNote && list.length > 0 && (
+          <p className="mt-6 text-center text-xs text-muted-foreground">{dict.reviews.translatedNote}</p>
         )}
       </div>
     </section>

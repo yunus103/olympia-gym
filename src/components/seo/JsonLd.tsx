@@ -1,4 +1,5 @@
 import { getSiteUrl } from "@/lib/utils";
+import { Locale, localePath } from "@/i18n/config";
 import { urlForImage } from "@/sanity/lib/image";
 import { OpeningHour, SiteSettings, SocialLink } from "@/types";
 
@@ -21,7 +22,7 @@ const DAY_OF_WEEK: Record<OpeningHour["day"], string> = {
   sunday: "Sunday",
 };
 
-export function healthClubJsonLd(settings?: SiteSettings) {
+export function healthClubJsonLd(settings: SiteSettings | undefined, locale: Locale) {
   const contact = settings?.contactInfo;
   const logoUrl = settings?.logo ? urlForImage(settings.logo)?.url() : undefined;
   const imageUrl = settings?.defaultOgImage ? urlForImage(settings.defaultOgImage)?.width(1200).height(630).url() : undefined;
@@ -32,7 +33,8 @@ export function healthClubJsonLd(settings?: SiteSettings) {
     "@context": "https://schema.org",
     "@type": "HealthClub",
     name: settings?.siteName,
-    url: getSiteUrl(),
+    url: `${getSiteUrl()}${localePath(locale)}`,
+    availableLanguage: ["Turkish", "English", "Russian"],
     ...(logoUrl && { logo: logoUrl }),
     ...(imageUrl && { image: imageUrl }),
     ...(contact?.phone && { telephone: contact.phone }),
@@ -59,12 +61,13 @@ export function healthClubJsonLd(settings?: SiteSettings) {
   };
 }
 
-export function websiteJsonLd(settings?: SiteSettings) {
+export function websiteJsonLd(settings: SiteSettings | undefined, locale: Locale) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: settings?.siteName || "Site Adı",
-    url: getSiteUrl(),
+    url: `${getSiteUrl()}${localePath(locale)}`,
+    inLanguage: locale,
     ...(settings?.siteTagline && { alternateName: settings.siteTagline }),
   };
 }

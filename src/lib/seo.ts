@@ -5,6 +5,7 @@ import { layoutQuery } from "@/sanity/lib/queries";
 import { urlForImage } from "@/sanity/lib/image";
 import { getSiteUrl } from "./utils";
 import { SanityImage, SiteSettings, Navigation, SeoSettings } from "@/types";
+import { Locale, defaultLocale, localeMeta, localePath, locales } from "@/i18n/config";
 
 type BuildMetadataParams = {
   title?: string;
@@ -13,6 +14,7 @@ type BuildMetadataParams = {
   canonicalPath?: string;
   noIndex?: boolean;
   pageSeo?: SeoSettings;
+  locale?: Locale;
 };
 
 import { toPlainText, type PortableTextBlock } from "@portabletext/react";
@@ -30,17 +32,18 @@ export interface LayoutData {
 }
 
 export const getLayoutData = cache(
-  (): Promise<LayoutData> =>
-    cachedFetch<LayoutData>(layoutQuery, {}, { next: { tags: ["layout"] } })
+  (lang: Locale = defaultLocale): Promise<LayoutData> =>
+    cachedFetch<LayoutData>(layoutQuery, { lang }, { next: { tags: ["layout", "home"] } })
 );
 
 export async function buildMetadata(params: BuildMetadataParams = {}): Promise<Metadata> {
-  const { settings } = await getLayoutData();
+  const locale = params.locale ?? defaultLocale;
+  const { settings } = await getLayoutData(locale);
 
   const siteName = settings?.siteName ?? "";
   const siteTagline = settings?.siteTagline || "";
   const defaultMetaTitle = settings?.defaultSeo?.metaTitle || "";
-  const isHomePage = params.canonicalPath === "/";
+  const isHomePage = params.canonicalPath === localePath(locale);
 
   let title = "";
 
@@ -69,6 +72,13 @@ export async function buildMetadata(params: BuildMetadataParams = {}): Promise<M
   const canonicalUrl =
     params.pageSeo?.canonicalUrl ||
     (params.canonicalPath ? `${siteUrl}${params.canonicalPath}` : undefined);
+  // hreflang cluster for the (single) localized page; x-default points at the default language.
+  const languages = isHomePage
+    ? {
+        ...Object.fromEntries(locales.map((l) => [l, `${siteUrl}${localePath(l)}`])),
+        "x-default": `${siteUrl}${localePath(defaultLocale)}`,
+      }
+    : undefined;
   const noIndex = params.pageSeo?.noIndex || params.noIndex || false;
 
   const faviconUrl = settings?.favicon?.asset?.url || "/favicon.ico";
@@ -85,12 +95,13 @@ export async function buildMetadata(params: BuildMetadataParams = {}): Promise<M
       apple: faviconUrl,
     },
     robots: noIndex ? "noindex, nofollow" : "index, follow",
-    ...(canonicalUrl && { alternates: { canonical: canonicalUrl } }),
+    ...((canonicalUrl || languages) && { alternates: { canonical: canonicalUrl, languages } }),
     openGraph: {
       title: title || "",
       description: description || "",
       ...(ogImageUrl && { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }),
-      locale: "tr_TR",
+      locale: localeMeta[locale].ogLocale,
+      alternateLocale: locales.filter((l) => l !== locale).map((l) => localeMeta[l].ogLocale),
       type: "website",
     },
     twitter: {
