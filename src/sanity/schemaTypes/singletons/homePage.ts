@@ -153,14 +153,14 @@ export const homePageType = defineType({
     }),
 
     // Team
-    defineField({ name: "teamTitle", title: "Başlık", type: "string", group: "team", initialValue: "Ekibimiz" }),
-    defineField({ name: "teamSubtitle", title: "Alt Başlık", type: "text", rows: 2, group: "team", initialValue: "Salonda seni karşılayacak ekip." }),
+    defineField({ name: "teamTitle", title: "Başlık", type: "string", group: "team", initialValue: "Ekip" }),
+    defineField({ name: "teamSubtitle", title: "Alt Başlık", type: "text", rows: 2, group: "team" }),
     defineField({
       name: "teamMembers",
       title: "Üyeler",
       type: "array",
       group: "team",
-      description: "3 kişide 3'lü, 4 ve üzerinde 4'lü grid olarak gösterilir. Sürükleyerek sıralayın.",
+      description: "1 kişide tekli, 2 kişide 2'li, 3 kişide 3'lü, 4 ve üzerinde 4'lü grid olarak gösterilir. Sürükleyerek sıralayın.",
       of: [
         {
           type: "object",

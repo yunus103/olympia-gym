@@ -39,8 +39,8 @@ export const siteSettingsType = defineType({
       title: "Varsayılan SEO",
       type: "object",
       fields: [
-        defineField({ name: "metaTitle", title: "Meta Başlık", type: "string", validation: (Rule) => Rule.max(60) }),
-        defineField({ name: "metaDescription", title: "Meta Açıklama", type: "text", rows: 3, validation: (Rule) => Rule.max(160) }),
+        defineField({ name: "metaTitle", title: "Meta Başlık", type: "string", validation: (Rule) => Rule.max(70).warning("70 karakteri aşarsa Google sonucu kısaltabilir.") }),
+        defineField({ name: "metaDescription", title: "Meta Açıklama", type: "text", rows: 3, validation: (Rule) => Rule.max(200).warning("200 karakteri aşarsa Google sonucu kısaltabilir.") }),
       ],
     }),
     defineField({

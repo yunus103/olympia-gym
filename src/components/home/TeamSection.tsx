@@ -8,7 +8,15 @@ export function TeamSection({ data }: { data: HomePage | null }) {
   if (members.length === 0) return null;
 
   // 3 people is the expected case; a 4th would orphan on a 3-col grid, so widen instead.
-  const cols = members.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
+  // 1-2 people get a capped width so cards keep their proportions instead of stretching.
+  const cols =
+    members.length >= 4
+      ? "lg:grid-cols-4"
+      : members.length === 3
+        ? "lg:grid-cols-3"
+        : members.length === 2
+          ? "sm:max-w-3xl sm:mx-auto"
+          : "max-w-sm mx-auto sm:grid-cols-1";
 
   return (
     <section id="ekip" className="scroll-mt-16 bg-background md:scroll-mt-18">
